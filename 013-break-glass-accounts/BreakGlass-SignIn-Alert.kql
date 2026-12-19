@@ -1,0 +1,22 @@
+// Break-glass sign-in alert for Azure Monitor (Log Analytics).
+//
+// Before you start: in the Microsoft Entra admin center, add a diagnostic setting that sends
+// SignInLogs and NonInteractiveUserSignInLogs to a Log Analytics workspace.
+//
+// Alert rule: Azure Monitor > Alerts > Create > Alert rule > Custom log search.
+//   Query: everything below the comments
+//   Measure: table rows, aggregation granularity 5 minutes, frequency 5 minutes
+//   Threshold: greater than 0
+//   Severity: 0 - Critical
+//   Action group: email and text message to everyone in IT
+//
+// Replace the two placeholders with your break-glass accounts' object IDs, or run
+//   .\Get-BreakGlassReadiness.ps1 -GroupName 'SG-BreakGlass' -AlertQueryPath .\BreakGlass-Alert.kql
+// to write this query with your IDs already filled in.
+//
+// Demo tenant: harborlane.example (fictional company used on the channel).
+
+let BreakGlassIds = dynamic(["PASTE-OBJECT-ID-1", "PASTE-OBJECT-ID-2"]);
+union isfuzzy=true SigninLogs, AADNonInteractiveUserSignInLogs
+| where UserId in (BreakGlassIds)
+| project TimeGenerated, UserPrincipalName, UserId, IPAddress, ResultType, ResultDescription, AppDisplayName
